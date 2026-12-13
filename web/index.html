@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse Agent - persistent supply-chain agent</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot" id="liveDot"></span> Pulse Agent <small>persistent · always-on · governed</small></div>
+  <div class="hstats">
+    <span class="pill" id="provider">provider: -</span>
+    <span class="pill" id="simday">sim day -</span>
+    <span class="pill" id="budget">model calls -</span>
+    <span class="pill" id="queue">queue -</span>
+  </div>
+  <div class="hactions">
+    <button id="btnAdvance" title="Move the simulated clock 1 day (stock consumed, POs arrive, suppliers may slip)">Advance 1 day</button>
+    <button id="btnDelay" title="Fire a supplier webhook: PO-1001 delayed 6 days">Supplier delay webhook</button>
+    <button id="btnDream" title="Run memory consolidation now">Dream now</button>
+    <button id="btnKill" class="danger">Kill switch</button>
+  </div>
+</header>
+
+<main>
+  <aside class="threads">
+    <div class="sect-head">Threads <button id="btnNewThread" class="small">+ New</button></div>
+    <ul id="threadList"></ul>
+    <p class="hint">Each thread is a durable conversation (LangGraph checkpointer). Close the tab, restart the server - it's still here.</p>
+  </aside>
+
+  <section class="chat">
+    <div class="chat-head"><span id="threadTitle">-</span>
+      <label class="mt">If busy:
+        <select id="multitask">
+          <option value="enqueue">enqueue</option>
+          <option value="interrupt">interrupt</option>
+          <option value="reject">reject</option>
+        </select>
+      </label>
+    </div>
+    <div id="messages"></div>
+    <div id="approvalBar" class="approval hidden"></div>
+    <form id="composer">
+      <input id="input" autocomplete="off" placeholder='Try: "give me my pulse brief"  ·  "expedite DRAM-HBM3"  ·  "remember that I prefer bullet points"'>
+      <button type="submit">Send</button>
+    </form>
+    <div class="chips">
+      <button class="chip">give me my pulse brief</button>
+      <button class="chip">expedite DRAM-HBM3</button>
+      <button class="chip">expedite BMC-AST with $9,000 fee</button>
+      <button class="chip">remember that I own the GPU program and prefer bullet points</button>
+      <button class="chip">remind me in 1 minute to recheck PMIC-48V</button>
+      <button class="chip">are we on track with our goal?</button>
+    </div>
+  </section>
+
+  <section class="side">
+    <nav class="tabs">
+      <button data-tab="pulse" class="active">Pulse</button>
+      <button data-tab="approvals">Approvals <span id="apprCount" class="badge hidden">0</span></button>
+      <button data-tab="memory">Memory</button>
+      <button data-tab="schedules">Schedules</button>
+      <button data-tab="trace">Trace</button>
+      <button data-tab="activity">Activity</button>
+    </nav>
+    <div class="tab" id="tab-pulse">
+      <div class="goal" id="goalBox"></div>
+      <canvas id="goalChart" height="90"></canvas>
+      <table class="risk"><thead><tr><th>Part</th><th>Tier</th><th>Risk</th><th>Stockout</th><th>Next PO</th></tr></thead><tbody id="riskBody"></tbody></table>
+      <h4>Outbox (sent after approval)</h4><ul id="outbox" class="list"></ul>
+    </div>
+    <div class="tab hidden" id="tab-approvals"><div id="approvalList"></div></div>
+    <div class="tab hidden" id="tab-memory"><div id="memoryBox"></div></div>
+    <div class="tab hidden" id="tab-schedules">
+      <div id="scheduleList"></div>
+      <form id="schedForm" class="stack">
+        <h4>New schedule</h4>
+        <input name="name" placeholder="name" value="Hourly HBM watch">
+        <input name="spec" placeholder="every:30m | daily:08:00" value="every:60m">
+        <input name="prompt" placeholder="prompt" value="check HBM and tell me if anything changed">
+        <button>Create</button>
+      </form>
+    </div>
+    <div class="tab hidden" id="tab-trace"><div id="runList"></div><div id="traceBox"></div></div>
+    <div class="tab hidden" id="tab-activity"><ul id="activity" class="list mono"></ul></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Governance file: read by the deterministic "tool gateway" middleware and
+# loaded into the agent's ORG-scoped memory (read-only for the agent).
+# Change values here; no code change and no prompt change needed.
+
+goal:
+  statement: "Keep Tier-A parts free of line-down risk over the next 30 days."
+  metric: line_down_tier_a      # number of Tier-A parts projected to stock out inside their lead time
+  target: 0
+
+org_policies:                    # plain-English rules every agent in the org must follow
+  - "Never commit to an expedite fee above the fee cap without a human approving it."
+  - "Always include the PO number and part number in any supplier message."
+  - "Tier-A parts (GPU, HBM, PMIC, NIC, BMC) are line-critical: flag them first."
+  - "Do not share pricing of one supplier with another supplier."
+
+tool_policy:
+  # Tools listed here are blocked outright by the gateway (try adding one!)
+  deny: []
+  # Tools that must pause for a human decision (LangChain HumanInTheLoopMiddleware)
+  require_approval:
+    - send_supplier_email
+  # Hard numeric guardrail, enforced in code, before approval is even asked
+  max_expedite_fee_usd: 5000
+  # Only these suppliers may be contacted (egress allow-list idea from the blog)
+  allowed_suppliers: [SUP-ACME, SUP-NOVA, SUP-ORBIT, SUP-KITE]
